@@ -220,6 +220,66 @@ def open_reporting_page():
         print("Invalid choice.")
 
 
+
+def open_case_reporting_workflow():
+    """Open the official reporting route for one saved case; user submits manually."""
+    cases = load_cases()
+    if not cases:
+        print("\\nNo saved cases. Prepare a truthful draft first.")
+        return
+
+    print("\\nSELECT A CASE TO REVIEW")
+    for index, case in enumerate(cases, 1):
+        print(f"[{index}] {case.get('case_id', 'N/A')} | {case.get('category', 'N/A')} | {case.get('status', 'Draft')}")
+        print(f"    {case.get('url', '')}")
+
+    try:
+        selected = int(input("Case number (0 to cancel): ").strip())
+    except ValueError:
+        print("Enter a valid case number.")
+        return
+    if selected == 0:
+        return
+    if not 1 <= selected <= len(cases):
+        print("Case number is out of range.")
+        return
+
+    case = cases[selected - 1]
+    print("\\nCASE REVIEW")
+    print("Case ID:", case.get("case_id", "N/A"))
+    print("Category:", case.get("category", "N/A"))
+    print("Content URL:", case.get("url", ""))
+    print("Factual description:", case.get("facts", "Not provided"))
+    print("Evidence reference:", case.get("evidence_reference", "None"))
+    print("\\nOpen the relevant official Facebook reporting page in your browser.")
+    print("Review the content and submit only if the information is accurate and genuinely violates a rule.")
+    print("Facebook may require you to sign in. This program cannot submit on your behalf.")
+
+    if case.get("category") == "Impersonation" or case.get("category") == "Fake account":
+        open_url(IMPERSONATION_URL)
+    else:
+        open_url(HELP_URL)
+
+    print("\\n[1] I submitted this case manually on Facebook")
+    print("[2] I opened the page but have NOT submitted")
+    print("[0] Leave status unchanged")
+    action = input("Update case status: ").strip()
+    if action == "1":
+        case["status"] = "Submitted manually — user-confirmed"
+        case["submitted_at"] = datetime.now(timezone.utc).isoformat()
+        print("Status saved as manually submitted (based on your confirmation).")
+    elif action == "2":
+        case["status"] = "Official reporting page opened — not submitted"
+        print("Status saved. No submission is recorded.")
+    elif action == "0":
+        print("Status unchanged.")
+        return
+    else:
+        print("Invalid choice; status unchanged.")
+        return
+    save_cases(cases)
+
+
 def extract_urls(file_path):
     """Read Facebook URLs from a local TXT or CSV file; never fetch remote pages."""
     path = Path(file_path.strip().strip('"'))
@@ -546,6 +606,7 @@ def main():
         print("[6] Export case history to CSV")
         print("[7] View four complaint lists")
         print("[8] NR Proxy Routing settings")
+        print("[9] Open official reporting workflow for a saved case")
         print("[0] Exit")
         choice = input("\nSelect: ").strip()
         if choice == "1":
@@ -564,11 +625,13 @@ def main():
             show_four_lists()
         elif choice == "8":
             proxy_routing_menu()
+        elif choice == "9":
+            open_case_reporting_workflow()
         elif choice == "0":
             print("Goodbye.")
             break
         else:
-            print("Choose 1, 2, 3, 4, 5, 6, 7, 8, or 0.")
+            print("Choose 1, 2, 3, 4, 5, 6, 7, 8, 9, or 0.")
 
 
 if __name__ == "__main__":
