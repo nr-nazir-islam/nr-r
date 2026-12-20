@@ -2,8 +2,9 @@
 """
 NR FB Reporter — responsible report-preparation assistant.
 
-Prepares truthful report drafts and opens Facebook's official reporting pages.
-It does NOT log in, use cookies, submit reports, mass-report, or bypass platform controls.
+Prepares truthful report drafts and opens Facebook's official reporting pages in the user's
+normal browser. The browser may use its own existing signed-in session/cookies; this app
+never reads, imports, exports, stores, or transmits cookies and never submits reports.
 """
 
 from datetime import datetime, timezone
@@ -225,10 +226,10 @@ def open_case_reporting_workflow():
     """Open the official reporting route for one saved case; user submits manually."""
     cases = load_cases()
     if not cases:
-        print("\\nNo saved cases. Prepare a truthful draft first.")
+        print("\nNo saved cases. Prepare a truthful draft first.")
         return
 
-    print("\\nSELECT A CASE TO REVIEW")
+    print("\nSELECT A CASE TO REVIEW")
     for index, case in enumerate(cases, 1):
         print(f"[{index}] {case.get('case_id', 'N/A')} | {case.get('category', 'N/A')} | {case.get('status', 'Draft')}")
         print(f"    {case.get('url', '')}")
@@ -245,22 +246,24 @@ def open_case_reporting_workflow():
         return
 
     case = cases[selected - 1]
-    print("\\nCASE REVIEW")
+    print("\nCASE REVIEW")
     print("Case ID:", case.get("case_id", "N/A"))
     print("Category:", case.get("category", "N/A"))
     print("Content URL:", case.get("url", ""))
     print("Factual description:", case.get("facts", "Not provided"))
     print("Evidence reference:", case.get("evidence_reference", "None"))
-    print("\\nOpen the relevant official Facebook reporting page in your browser.")
+    print("\nOpen the relevant official Facebook reporting page in your browser.")
     print("Review the content and submit only if the information is accurate and genuinely violates a rule.")
-    print("Facebook may require you to sign in. This program cannot submit on your behalf.")
+    print("Your normal browser may already have a signed-in Facebook session.")
+    print("The browser manages its own cookies; this program never accesses or stores them.")
+    print("Review the page and click Facebook's Submit button yourself. This program cannot submit on your behalf.")
 
     if case.get("category") == "Impersonation" or case.get("category") == "Fake account":
         open_url(IMPERSONATION_URL)
     else:
         open_url(HELP_URL)
 
-    print("\\n[1] I submitted this case manually on Facebook")
+    print("\n[1] I submitted this case manually on Facebook")
     print("[2] I opened the page but have NOT submitted")
     print("[0] Leave status unchanged")
     action = input("Update case status: ").strip()
@@ -596,7 +599,9 @@ def main():
     print("                 NR FB REPORTER")
     print("        Responsible report preparation tool")
     print("=" * 48)
-    print("This tool prepares drafts; it never submits reports.")
+    print("This tool prepares drafts and opens official pages in your normal browser.")
+    print("Your browser may use its existing Facebook session; cookies are never accessed by this app.")
+    print("You must review and submit each report yourself.")
     while True:
         print("\n[1] Prepare a report draft")
         print("[2] View saved case history")
